@@ -1,15 +1,12 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+
 import { AuthComponent } from './auth/auth.component';
 import { LoginComponent } from './auth/login/login.component';
 import { RegisterComponent } from './auth/register/register.component';
 import { MainComponent } from './main/main.component';
-import { authGuard } from './shared/guards/auth.guard';
 import { NotFoundComponent } from './shared/components/not-found/not-found.component';
-import { phoneGuardGuard } from './shared/guards/phone-guard.guard';
-import { notAuthGuard } from './shared/guards/not-auth.guard';
 import { PhoneComponent } from './auth/phone/phone.component';
-import { notPhoneGuard } from './shared/guards/not-phone.guard';
 import { ConfirmEmailComponent } from './auth/confirm-email/confirm-email.component';
 import { ForgetPasswordComponent } from './auth/forget-password/forget-password.component';
 import { ForgetPasswordRequestComponent } from './auth/forget-password-request/forget-password-request.component';
@@ -18,6 +15,11 @@ import { PointsComponent } from './main/points/points.component';
 import { VouchersComponent } from './main/vouchers/vouchers.component';
 import { ProfileComponent } from './main/profile/profile.component';
 import { AppComponent } from './app.component';
+
+import { notPhoneGuard } from './shared/guards/not-phone.guard';
+import { phoneGuardGuard } from './shared/guards/phone-guard.guard';
+import { notAuthGuard } from './shared/guards/not-auth.guard';
+import { authGuard } from './shared/guards/auth.guard';
 
 const routes: Routes = [
   {
@@ -28,6 +30,11 @@ const routes: Routes = [
         path: '',
         redirectTo: 'main',
         pathMatch: 'full',
+      },
+      // Add this new route for main component only
+      {
+        path: 'main-only',
+        component: ExchangePointsComponent,
       },
       {
         path: 'auth',

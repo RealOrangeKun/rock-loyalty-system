@@ -1,84 +1,56 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { PointsService } from '../points/points.service';
-import { finalize, Subscription } from 'rxjs';
-import { ExchangePointsService } from './exchange-points.service';
 import { ToastrService } from 'ngx-toastr';
+import { Subscription, of, delay, throwError } from 'rxjs';
 
 @Component({
   selector: 'app-exchange-points',
   templateUrl: './exchange-points.component.html',
-  styleUrl: './exchange-points.component.css',
+  styleUrl: './exchange-points.component.css'
 })
 export class ExchangePointsComponent implements OnInit, OnDestroy {
   points: number;
+  exchangeRate: number;
   from: number = 0;
   to: number = 0;
   valid: boolean = false;
-  lifeTime: number = 0;
+  pointsServiceSub: Subscription;
+  exhangeServiceSub: Subscription;
 
-  loadingMessage: string = '';
-  loading: boolean;
-  exchangeRate: number = 2;
-  private pointsServiceSub: Subscription;
-  private exhangeServiceSub: Subscription;
-  private lifeTimeServiceSub: Subscription;
   constructor(
-    private pointsService: ExchangePointsService,
+    private pointsService: PointsService,
     private toastrService: ToastrService
   ) {}
 
   ngOnInit(): void {
-    this.pointsServiceSub = this.pointsService.points.subscribe((points) => {
-      this.points = points;
-    });
+    // Original API calls - commented out
+    // this.pointsServiceSub = this.pointsService.getPoints().subscribe({
+    //   next: (points) => {
+    //     this.points = points;
+    //   }
+    // });
 
-    this.exhangeServiceSub = this.pointsService.exhangeRate.subscribe(
-      (rate) => {
-        this.exchangeRate = rate;
-      }
-    );
+    // this.exhangeServiceSub = this.pointsService.getExchangeRate().subscribe({
+    //   next: (rate) => {
+    //     this.exchangeRate = rate;
+    //   }
+    // });
 
-    this.lifeTimeServiceSub =
-      this.pointsService.voucherLifeTimeInMinutes.subscribe((lifeTime) => {
-        this.lifeTime = lifeTime;
+    // Dummy data implementation
+    this.pointsServiceSub = of(150) // Mock points value
+      .pipe(delay(500))
+      .subscribe({
+        next: (points) => {
+          this.points = points;
+        }
       });
 
-    let cnt = 0;
-    cnt++;
-    this.loading = true;
-    this.loadingMessage = 'Fetching data';
-    this.pointsService
-      .getPoints()
-      .pipe(
-        finalize(() => {
-          cnt--;
-          if (cnt == 0) this.loading = false;
-        })
-      )
+    this.exhangeServiceSub = of(2) // Mock exchange rate (10 points = 1 currency unit)
+      .pipe(delay(300))
       .subscribe({
-        next: () => {},
-        error: (error) => {
-          console.log(error);
-          this.toastrService.error('An error occured while fetching user data');
-        },
-      });
-    cnt++;
-    this.loading = true;
-    this.loadingMessage = 'Fetching data';
-    this.pointsService
-      .getExchangeRate()
-      .pipe(
-        finalize(() => {
-          cnt--;
-          if (cnt == 0) this.loading = false;
-        })
-      )
-      .subscribe({
-        next: () => {},
-        error: (error) => {
-          console.log(error);
-          this.toastrService.error('An error occured while fetching user data');
-        },
+        next: (rate) => {
+          this.exchangeRate = rate;
+        }
       });
   }
 
@@ -110,14 +82,38 @@ export class ExchangePointsComponent implements OnInit, OnDestroy {
   }
 
   onSubmit() {
-    this.pointsService.createVoucher(this.from).subscribe({
-      next: () => {
-        this.toastrService.success('Voucher Created!');
-      },
-      error: (error) => {
-        console.log(error);
-        this.toastrService.error('An error occured !');
-      },
-    });
+    // Original API call - commented out
+    // this.pointsService.createVoucher(this.from).subscribe({
+    //   next: () => {
+    //     this.toastrService.success('Voucher Created!');
+    //   },
+    //   error: (error) => {
+    //     console.log(error);
+    //     this.toastrService.error('Failed to create voucher');
+    //   }
+    // });
+
+    // Dummy data implementation
+    const mockSuccess = true; // Change to false to simulate error
+    const mockObservable = mockSuccess 
+      ? of({ success: true, voucherId: 'VOUCHER-' + Date.now() })
+      : throwError(() => new Error('Failed to create voucher'));
+
+    mockObservable
+      .pipe(delay(1000)) // Simulate API delay
+      .subscribe({
+        next: () => {
+          this.toastrService.success('Voucher Created!');
+          // Update points after successful voucher creation
+          this.points -= this.from;
+          this.from = 0;
+          this.to = 0;
+          this.valid = false;
+        },
+        error: (error) => {
+          console.log(error);
+          this.toastrService.error('Failed to create voucher');
+        }
+      });
   }
 }
